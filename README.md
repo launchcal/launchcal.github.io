@@ -58,7 +58,7 @@ Every two hours a [GitHub Actions workflow](.github/workflows/publish.yml):
 
 1. fetches upcoming SpaceX launches and those of the last 30 days from
    [Launch Library 2](https://thespacedevs.com/llapi);
-2. builds the four `.ics` feeds, the website and `next.json` (next launch for the countdown);
+2. builds the four `.ics` feeds, the website (home, `/starship/`, `/crewed/`), `sitemap.xml` and the `next*.json` feeds (next launch for the countdown);
 3. deploys them to GitHub Pages;
 4. syncs the four public Google Calendars through the Calendar API with a service account,
    updating events in place by launch id, so a reschedule edits the event instead of duplicating it.
@@ -74,7 +74,7 @@ npm ci
 npm test
 npm run typecheck
 npm run fetch   # calls the live API, writes data/snapshot.json
-npm run build   # writes site/cal/*.ics, site/index.html and site/next.json
+npm run build   # writes the feeds, pages, next*.json and sitemap.xml into site/
 ```
 
 Serve `site/` with any static file server to preview the website. `npm run sync` writes to Google

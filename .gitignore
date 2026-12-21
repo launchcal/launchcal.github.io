@@ -8,6 +8,10 @@ data/
 site/cal/
 site/index.html
 site/next.json
+site/next-*.json
+site/starship/
+site/crewed/
+site/sitemap.xml
 
 # Local assistant notes, kept out of the public repo
 CLAUDE.md
