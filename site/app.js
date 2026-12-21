@@ -26,9 +26,10 @@ for (const time of document.querySelectorAll('time[data-local]')) {
   time.textContent = new Date(time.dateTime).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
 }
 
-// Next launch: the first launch in next.json that has not ended on the visitor's clock.
+// Next launch: the first launch in the page's feed that has not ended on the visitor's clock.
 const panel = document.getElementById('next');
-fetch('next.json')
+const nextHeading = document.getElementById('next-heading').textContent;
+fetch(panel.dataset.feed)
   .then((res) => (res.ok ? res.json() : []))
   .then((launches) => {
     let current = null;
@@ -44,7 +45,7 @@ fetch('next.json')
         show(launch);
       }
       const untilStart = Date.parse(launch.start) - now;
-      document.getElementById('next-heading').textContent = launch.timed && untilStart <= 0 ? 'Just launched' : 'Next launch';
+      document.getElementById('next-heading').textContent = launch.timed && untilStart <= 0 ? 'Just launched' : nextHeading;
       document.getElementById('next-clock').textContent = launch.timed ? clock(untilStart) : '';
     };
     tick();

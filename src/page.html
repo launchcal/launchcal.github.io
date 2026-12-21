@@ -3,41 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SpaceX Launch Calendar for Google, Apple and Outlook | launchcal</title>
-  <meta name="description" content="Free SpaceX launch calendar that updates itself: every Falcon 9, Falcon Heavy, Starship and crewed launch in Google Calendar, Apple Calendar or Outlook, in your time zone.">
-  <link rel="canonical" href="https://launchcal.github.io/">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{url}}">
   <meta name="theme-color" content="#000000">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="launchcal">
-  <meta property="og:title" content="SpaceX Launch Calendar for Google, Apple and Outlook">
-  <meta property="og:description" content="Every SpaceX launch in your calendar, updated automatically: Falcon 9, Falcon Heavy, Starship and crewed flights.">
-  <meta property="og:url" content="https://launchcal.github.io/">
+  <meta property="og:title" content="{{ogTitle}}">
+  <meta property="og:description" content="{{ogDescription}}">
+  <meta property="og:url" content="{{url}}">
   <meta property="og:image" content="https://launchcal.github.io/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A Falcon 9 rocket lifting off at night from its launch pad.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/D-DIN.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="img/crs-20-launch-960.webp" imagesrcset="img/crs-20-launch-640.webp 640w, img/crs-20-launch-960.webp 960w, img/crs-20-launch-1277.webp 1277w" imagesizes="(min-width: 900px) 46vw, 100vw">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/D-DIN.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="/img/crs-20-launch-960.webp" imagesrcset="/img/crs-20-launch-640.webp 640w, /img/crs-20-launch-960.webp 960w, /img/crs-20-launch-1277.webp 1277w" imagesizes="(min-width: 900px) 46vw, 100vw">
 <!-- structured-data -->
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
   <header class="hero">
-    <img class="hero-photo" src="img/crs-20-launch-960.webp" srcset="img/crs-20-launch-640.webp 640w, img/crs-20-launch-960.webp 960w, img/crs-20-launch-1277.webp 1277w" sizes="(min-width: 900px) 46vw, 100vw" width="1277" height="1920" fetchpriority="high" alt="A Falcon 9 rocket lifting off at night, its flame reflected in the water in front of the launch pad.">
+    <img class="hero-photo" src="/img/crs-20-launch-960.webp" srcset="/img/crs-20-launch-640.webp 640w, /img/crs-20-launch-960.webp 960w, /img/crs-20-launch-1277.webp 1277w" sizes="(min-width: 900px) 46vw, 100vw" width="1277" height="1920" fetchpriority="high" alt="A Falcon 9 rocket lifting off at night, its flame reflected in the water in front of the launch pad.">
     <div class="topbar">
-      <p class="wordmark">launchcal</p>
+      <p class="wordmark">{{wordmark}}</p>
       <nav class="project-links" aria-label="Project">
         <a class="github-link" href="https://github.com/launchcal/launchcal.github.io" aria-label="launchcal on GitHub"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="fill" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span class="wide-only">GitHub</span></a>
         <a class="btn btn-small" href="https://buymeacoffee.com/roma321m" target="_blank" rel="noopener" aria-label="Buy me a coffee"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg><span>Buy me a coffee</span></a>
       </nav>
     </div>
     <div class="hero-text">
-      <h1>SpaceX launches<br>in your calendar</h1>
-      <p class="lede">A free, unofficial SpaceX launch calendar that keeps itself up to date: Falcon 9, Falcon Heavy, Starship and crewed flights. Scrubs and new launch times show up within hours, in your own time zone.</p>
+      <h1>{{h1}}</h1>
+      <p class="lede">{{lede}}</p>
       <a class="btn btn-primary" href="#calendars">Choose a calendar</a>
 
 <!-- next -->
@@ -49,15 +49,15 @@
       <h2>What it looks like</h2>
       <div class="shots">
         <figure class="shot-main">
-          <img src="img/screens/google-event.webp" width="800" height="560" loading="lazy" alt="Google Calendar showing the Falcon 9 Crew-13 event: launch time, pad, status, booster, spacecraft, crew, orbit and webcast link.">
+          <img src="/img/screens/google-event.webp" width="800" height="560" loading="lazy" alt="Google Calendar showing the Falcon 9 Crew-13 event: launch time, pad, status, booster, spacecraft, crew, orbit and webcast link.">
           <figcaption>Every launch carries the details: time, pad, booster and landing, crew, webcast.</figcaption>
         </figure>
         <figure>
-          <img src="img/screens/google-agenda.webp" width="780" height="800" loading="lazy" alt="Google Calendar schedule on a phone listing upcoming Falcon 9 and Falcon Heavy launches with their local times.">
+          <img src="/img/screens/google-agenda.webp" width="780" height="800" loading="lazy" alt="Google Calendar schedule on a phone listing upcoming Falcon 9 and Falcon Heavy launches with their local times.">
           <figcaption>Upcoming launches on your phone, in your time zone.</figcaption>
         </figure>
         <figure>
-          <img src="img/screens/google-week.webp" width="800" height="560" loading="lazy" alt="Google Calendar week view with Starship and Falcon 9 launches as one-hour events.">
+          <img src="/img/screens/google-week.webp" width="800" height="560" loading="lazy" alt="Google Calendar week view with Starship and Falcon 9 launches as one-hour events.">
           <figcaption>Launches sit in your week next to everything else, marked as free time.</figcaption>
         </figure>
       </div>
@@ -72,8 +72,8 @@
     </section>
 
     <section class="upcoming" id="schedule">
-      <h2>Upcoming SpaceX launches</h2>
-      <p class="section-intro">The SpaceX launch schedule as it stands now. Dates are only as precise as they are known; launches without a firm day are not in the calendars yet.</p>
+      <h2>{{scheduleHeading}}</h2>
+      <p class="section-intro">{{scheduleIntro}}</p>
 <!-- schedule -->
     </section>
 
@@ -105,7 +105,8 @@
     <p>Launch data: <a href="https://thespacedevs.com/llapi">The Space Devs</a> (Launch Library 2). Photo: CRS-20 launch, NASA/Tony Gray and Tim Terry; NASA does not endorse this site.</p>
     <p>Open source under the MIT license on <a href="https://github.com/launchcal/launchcal.github.io">GitHub</a>. No cookies, no tracking.</p>
     <p>Free and ad-free. If it helps you catch a launch, you can <a href="https://buymeacoffee.com/roma321m" target="_blank" rel="noopener">buy me a coffee</a>.</p>
-    <p><a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a></p>
+    <p><a href="/">All SpaceX launches</a> · <a href="/starship/">Starship launches</a> · <a href="/crewed/">Crewed launches</a></p>
+    <p><a href="/terms.html">Terms of use</a> · <a href="/privacy.html">Privacy</a></p>
   </footer>
   <p class="visually-hidden" id="copy-status" role="status"></p>
 </body>

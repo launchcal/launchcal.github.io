@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 import type { CalendarDef } from '../src/calendars.ts';
 import type { CalendarEvent } from '../src/event.ts';
 import type { Launch } from '../src/launch.ts';
-import { googleAddUrl, nextLaunches, renderPage, type NextLaunch } from '../src/page.ts';
+import { googleAddUrl, nextLaunches, PAGES, renderPage, renderSitemap, type NextLaunch, type PageDef } from '../src/page.ts';
 
 const calendar: CalendarDef = {
   id: 'crewed',
@@ -104,7 +105,7 @@ describe('renderPage next launch', () => {
   };
 
   it('renders the panel in UTC with room reserved for the countdown', () => {
-    assert.ok(renderPage(template, [], next, []).includes(`<section class="next" id="next">
+    assert.ok(renderPage(template, [], next, []).includes(`<section class="next" id="next" data-feed="/next.json">
   <h2 id="next-heading">Next launch</h2>
   <p class="next-title" id="next-title">Falcon 9 · Crew &lt;14&gt;<span class="tag">Not confirmed</span></p>
   <p class="next-when" id="next-when">Mon, 5 Oct 2026, 08:16 UTC</p>
@@ -123,7 +124,7 @@ describe('renderPage next launch', () => {
   });
 
   it('keeps the empty panel hidden when nothing is coming up', () => {
-    assert.ok(renderPage(template, [], undefined, []).includes('<section class="next" id="next" hidden>'));
+    assert.ok(renderPage(template, [], undefined, []).includes('<section class="next" id="next" data-feed="/next.json" hidden>'));
   });
 });
 
@@ -177,8 +178,8 @@ describe('renderPage schedule', () => {
 describe('renderPage structured data', () => {
   const template = '<!-- calendars --><!-- next --><!-- schedule --><!-- structured-data -->';
 
-  function graph(upcoming: Launch[]): Record<string, unknown>[] {
-    const html = renderPage(template, [], undefined, upcoming);
+  function graph(upcoming: Launch[], page?: PageDef): Record<string, unknown>[] {
+    const html = renderPage(template, [], undefined, upcoming, page);
     const json = html.match(/<script type="application\/ld\+json">(.*)<\/script>/)![1];
     return JSON.parse(json)['@graph'];
   }
@@ -207,6 +208,7 @@ describe('renderPage structured data', () => {
         { '@type': 'VirtualLocation', url: 'https://www.youtube.com/watch?v=x' },
       ],
       organizer: { '@type': 'Organization', name: 'SpaceX', url: 'https://www.spacex.com' },
+      performer: { '@type': 'Organization', name: 'SpaceX', url: 'https://www.spacex.com' },
       description: 'A mission.',
       image: 'https://launchcal.github.io/img/og.jpg',
     });
@@ -215,6 +217,17 @@ describe('renderPage structured data', () => {
     assert.equal(day.eventAttendanceMode, 'https://schema.org/OfflineEventAttendanceMode');
     assert.deepEqual(day.location, { '@type': 'Place', name: 'SLC-40', address: 'Cape Canaveral SFS, FL, USA' });
     assert.equal(day.description, 'Falcon 9 launch from SLC-40, Cape Canaveral SFS, FL, USA.');
+  });
+
+  it('marks a launch on hold as postponed', () => {
+    const [, held, go] = graph([launch({ status: 'Hold' }), launch({ status: 'Go' })]);
+
+    assert.equal(held.eventStatus, 'https://schema.org/EventPostponed');
+    assert.equal(go.eventStatus, 'https://schema.org/EventScheduled');
+  });
+
+  it('leaves the website to the home page', () => {
+    assert.deepEqual(graph([launch({})], topic('crewed')).map((node) => node['@type']), ['Event']);
   });
 
   it('ends an instantaneous launch at its launch time', () => {
@@ -240,6 +253,91 @@ describe('renderPage structured data', () => {
     assert.ok(html.includes('\\u003c/script>\\u003cscript>alert(1)\\u003c/script>'));
   });
 });
+
+describe('renderPage pages', () => {
+  const all = { ...calendar, id: 'all', name: 'SpaceX launches' };
+  const starship = { ...calendar, id: 'starship', name: 'Starship launches' };
+
+  it('fills every placeholder of the real template on every page', async () => {
+    const template = await readFile('src/page.html', 'utf8');
+    const titles = PAGES.map((page) => {
+      const html = renderPage(template, [calendar], undefined, [], page);
+      assert.ok(!html.includes('{{'));
+      return html.match(/<title>(.*)<\/title>/)![1];
+    });
+
+    assert.deepEqual(titles, [
+      'SpaceX Launch Calendar for Google, Apple and Outlook | launchcal',
+      'Starship Launch Schedule and Calendar | launchcal',
+      'SpaceX Crewed Launch Schedule and Calendar | launchcal',
+    ]);
+  });
+
+  it('gives a topic page its own address, heading, feed and a wordmark leading home', async () => {
+    const html = renderPage(await readFile('src/page.html', 'utf8'), [calendar], undefined, [], topic('starship'));
+
+    assert.ok(html.includes('<link rel="canonical" href="https://launchcal.github.io/starship/">'));
+    assert.ok(html.includes('<meta property="og:url" content="https://launchcal.github.io/starship/">'));
+    assert.ok(html.includes('<h1>Starship launches<br>in your calendar</h1>'));
+    assert.ok(html.includes('data-feed="/next-starship.json"'));
+    assert.ok(html.includes('<h2 id="next-heading">Next dated launch</h2>'));
+    assert.ok(html.includes('<p class="wordmark"><a class="wordmark-link" href="/">launchcal</a></p>'));
+  });
+
+  it('has only root-relative or absolute links, so assets load from any page', async () => {
+    const html = renderPage(await readFile('src/page.html', 'utf8'), [calendar], undefined, []);
+    const links = [...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((match) => match[1]);
+    const images = [...html.matchAll(/srcset="([^"]*)"/g)].flatMap((match) => match[1].split(', '));
+
+    assert.ok(links.length > 20 && images.length === 6);
+    assert.deepEqual([...links, ...images].filter((link) => !/^(\/|#|https:|webcal:)/.test(link)), []);
+  });
+
+  it("puts the topic's own calendar first and keeps the others in order", () => {
+    const html = renderPage(markers, [all, calendar, starship], undefined, [], topic('starship'));
+
+    assert.deepEqual([...html.matchAll(/<h3>(.*)<\/h3>/g)].map((match) => match[1]), ['Starship launches', 'SpaceX launches', 'SpaceX crewed launches']);
+  });
+
+  it('links the home cards to their topic pages, and only there', () => {
+    const more = (html: string) => [...html.matchAll(/<a class="card-more" href="([^"]*)">/g)].map((match) => match[1]);
+
+    assert.deepEqual(more(renderPage(markers, [all, calendar, starship], undefined, [])), ['/crewed/', '/starship/']);
+    assert.deepEqual(more(renderPage(markers, [all, calendar, starship], undefined, [], topic('crewed'))), []);
+  });
+
+  it('says so when a page has no launches', () => {
+    const html = renderPage(markers, [], undefined, [], topic('crewed'));
+
+    assert.ok(html.includes('<p>No launches on the schedule right now.</p>'));
+    assert.ok(!html.includes('<ol'));
+  });
+
+  it('refuses an unknown placeholder and leaves braces in launch data alone', () => {
+    assert.throws(() => renderPage(`{{nope}}${markers}`, [], undefined, []), /unknown placeholder {{nope}}/);
+    assert.ok(renderPage(markers, [], undefined, [launch({ name: '{{title}}' })]).includes('Falcon 9 · {{title}}'));
+  });
+});
+
+describe('renderSitemap', () => {
+  it('lists the pages with the build date, and terms and privacy without one', () => {
+    assert.equal(renderSitemap(new Date('2026-12-21T23:30:00Z')), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://launchcal.github.io/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://launchcal.github.io/starship/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://launchcal.github.io/crewed/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://launchcal.github.io/terms.html</loc></url>
+  <url><loc>https://launchcal.github.io/privacy.html</loc></url>
+</urlset>
+`);
+  });
+});
+
+const markers = '<!-- calendars --><!-- next --><!-- schedule --><!-- structured-data -->';
+
+function topic(path: string): PageDef {
+  return PAGES.find((page) => page.path === path)!;
+}
 
 function launch(fields: Partial<Launch>): Launch {
   return {

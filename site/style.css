@@ -433,6 +433,10 @@ footer {
   flex: 1;
 }
 
+.card .card-more {
+  margin: -8px 0 24px;
+}
+
 .actions {
   display: grid;
   gap: 10px;
